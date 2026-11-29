@@ -2,7 +2,7 @@
 
 Document Intelligence の **Layout モデル（`prebuilt-layout`）** で PDF を解析し、見出しや表の構造を保った **RAG 向けの markdown** に変換するハンズオンです。あわせて、抽出された**表の数**と、単語ごとの**信頼度スコア**を確かめます。
 
-> 認証は**キーレス**（`az login` ＋ `DefaultAzureCredential`）。APIキーは使いません。Azure のリソースは新しく作りません（解析したページ数の分だけ課金されます。1ページの請求書なら1円未満です）。
+> 認証は**キーレス**（`az login` ＋ `DefaultAzureCredential`）。APIキーは使いません。Azure のリソースは新しく作りません（解析したページ数に応じて課金されます。金額は料金ページで確かめてください）。
 
 ## ファイル構成
 | ファイル | 役割 |
