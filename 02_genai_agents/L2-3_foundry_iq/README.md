@@ -3,7 +3,7 @@
 Azure AI Search に **ナレッジソース**（Blob の文書）と **ナレッジベース**を作り、それを **MCP ツール**としてエージェントに付けて、文書に基づいて答えさせるハンズオンです。Foundry IQ の「ナレッジソース → ナレッジベース → エージェント」の3段を、コマンドとコードで1つずつ組み立てます。
 
 > 認証は**キーレス**（`az login` ＋ `DefaultAzureCredential` ＋ 各サービスのマネージド ID）。API キーは使いません。
-> ナレッジベースの MCP エンドポイント、LLM によるクエリ計画・推論の強さ、プロジェクト接続の `RemoteTool` は**プレビュー**の機能です（API バージョン `2026-08-01-preview` / `2025-10-01-preview`）。
+> このハンズオンは、ナレッジベースの MCP エンドポイント、LLM によるクエリ計画・推論の強さ、プロジェクト接続の `RemoteTool` を、**プレビュー**の API バージョン（`2026-08-01-preview` / `2025-10-01-preview`）で使います。収録後、Search の GA の API バージョン `2026-10-01` で、LLM によるクエリ計画と推論の強さ（`minimal`／`low`／`medium`）は GA になりました（`auto` はプレビューのままです）。
 
 ## ファイル構成
 | ファイル | 役割 |
@@ -230,6 +230,8 @@ python create_kb.py --delete
 ```
 ```powershell
 # ② 講座共通の Foundry リソースに付けた、Search のロールを外す（Search を消すと宛先不明のまま残るため）
+#    別のターミナルなら、先に手順1と手順3の取り直しを実行してから、次の1行で $SEARCH_MI を取り直す
+$SEARCH_MI = az search service show --name $SEARCH --resource-group $SRG --query identity.principalId -o tsv
 az role assignment delete --assignee $SEARCH_MI --role "Cognitive Services User" --scope $FOUNDRY_ID
 # ③ Search とストレージをリソースグループごと消す（Basic は置いておくだけで課金される）
 $SRG
@@ -252,6 +254,7 @@ az group delete --name $SRG --yes --no-wait
 - エージェントからは **MCP ツール**（`knowledge_base_retrieve`。現時点で Foundry Agent Service から使える唯一のツール）として呼ぶ。認証は **RemoteTool** のプロジェクト接続（プロジェクトのマネージド ID）。
 - ロール：プロジェクトの MI → Search に **Search Index Data Reader**、Search の MI → Foundry に **Cognitive Services User**（ナレッジベースが LLM を使うとき）。
 - 推論の強さ（`minimal`／`low`／`medium`／プレビューの `auto`）：`minimal` は LLM を使わずクエリ計画をしない。`low` 以上で LLM がクエリをサブクエリに分ける。`medium` は結果が足りなければ1回だけ検索し直す。`auto` は軽い検索から始め、足りなければ LLM の計画へ進む。
-- ユーザーごとの権限（プレビュー）を効かせるには、取り込み時に権限メタデータ（`ingestionPermissionOptions`）を入れ、MCP ツールの `headers` に `x-ms-query-source-authorization` を置いて、**structured inputs** でユーザーのトークンをリクエストごとに渡す。**ヘッダーが無いと絞り込まれずに全件返る**。ユーザーのトークンはプロジェクトのマネージド ID とは別物。
+- ユーザーごとの権限を効かせるには、取り込み時に権限メタデータ（`ingestionPermissionOptions`）を入れ、検索のときに `x-ms-query-source-authorization` ヘッダーでユーザーのトークンを渡す（Blob・ADLS Gen2 などのクエリ時の権限フィルターは、Search の `2026-10-01` で GA）。Foundry Agent Service では、ユーザーの文脈からヘッダーが自動で付く場合と、MCP ツールの `headers` に置いて **structured inputs** でリクエストごとに明示して渡す場合がある。ユーザーのトークンはプロジェクトのマネージド ID とは別物。
+  - ヘッダーを省いたときの挙動は、Learn のページで記載が分かれている（Search 側は「権限フィルターを有効にしたインデックスでは公開（`all`）の分だけが残り、絞り込まれずに返ることはない」、Foundry 側には「絞り込まれずに返る」）。実装では必ず渡す。
 
 参照：https://learn.microsoft.com/azure/foundry/agents/how-to/foundry-iq-connect ／ https://learn.microsoft.com/azure/search/agentic-knowledge-source-how-to-blob ／ https://learn.microsoft.com/azure/search/agentic-retrieval-how-to-create-knowledge-base ／ https://learn.microsoft.com/azure/search/agentic-retrieval-how-to-retrieve
