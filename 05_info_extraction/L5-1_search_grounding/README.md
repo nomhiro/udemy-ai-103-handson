@@ -15,7 +15,8 @@ Blob に置いた文書を、Azure AI Search の **スキルセット**（Text S
 | `requirements.txt` | Python 依存パッケージ（`azure-search-documents`、`azure-ai-projects>=2.0.0`、`azure-identity`、`python-dotenv`） |
 
 ## 前提
-- L0-3（Hello, Foundry）を終えていること（講座共通のリソースグループ `rg-ai103`・Foundry リソース・プロジェクト `ai103-project`・Foundry User ロール・`gpt-5.4` のデプロイ）。
+- L0-3（Hello, Foundry）を終えていること（講座共通のリソースグループ `rg-ai103`・Foundry リソース・プロジェクト `ai103-project`・Foundry User ロール）。
+- L1-1 でデプロイした `gpt-5.4` を使います（無い場合は、L1-1 の README 手順2でデプロイします）。
 - **Azure AI Search（Basic）とストレージ**は、Foundry IQ のハンズオン（`02_genai_agents/L2-3_foundry_iq`）の手順3で作った `rg-ai103-search` のものを使います。まだ作っていない（または消した）場合は、そのハンズオンの **README 手順3（作成）と手順4の上2行（自分へのロール）** を先に実行してください。
 - `az login` 済み ／ Python 3.11+
 - ロールを付けるので、サブスクリプション（またはリソースグループ）の **Owner** か **User Access Administrator** が要ります。

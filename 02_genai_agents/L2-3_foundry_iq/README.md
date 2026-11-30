@@ -17,7 +17,8 @@ Azure AI Search に **ナレッジソース**（Blob の文書）と **ナレッ
 | `requirements.txt` | Python 依存パッケージ（`azure-ai-projects>=2.0.0`、`azure-identity`、`python-dotenv`、`requests`） |
 
 ## 前提
-- L0-3（Hello, Foundry）を終えていること（講座共通のリソースグループ `rg-ai103`・Foundry リソース・プロジェクト `ai103-project`・Foundry User ロール・`gpt-5.4` のデプロイ）。
+- L0-3（Hello, Foundry）を終えていること（講座共通のリソースグループ `rg-ai103`・Foundry リソース・プロジェクト `ai103-project`・Foundry User ロール）。
+- L1-1 でデプロイした `gpt-5.4` を使います（無い場合は、L1-1 の README 手順2でデプロイします）。
 - `az login` 済み ／ Python 3.11+
 - 新しいリソースグループを作ってロールを付けるので、**サブスクリプション**の **Owner** か **User Access Administrator** が要ります（`rg-ai103` だけの Owner では足りません）。
 - **費用**：Azure AI Search の Basic は、**置いておくだけで時間単位の課金**があります（Free はマネージド ID を使えないので、この構成では使えません）。ほかは推論と埋め込みのトークン代だけです。
