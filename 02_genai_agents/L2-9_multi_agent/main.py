@@ -68,7 +68,7 @@ async def main() -> None:
         manager_agent=manager,
         intermediate_output_from=[researcher, writer],  # 専門エージェントの途中出力も流す
         max_round_count=8,   # 調整ラウンドの上限
-        max_stall_count=3,   # 停滞時の再計画上限
+        max_stall_count=3,   # 前進しないラウンドが何回続いたら計画を立て直すか
     ).build()
 
     delegated = Counter()  # マネージャーが次の担当に選んだ回数（＝委譲の回数）
