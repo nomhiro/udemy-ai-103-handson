@@ -113,6 +113,9 @@ def main() -> None:
     if any(row.get(f"outputs.{m}.{m}_result") is None for row in rows for m in METRICS):
         # 採点役の API が返したエラーの本文（message）だけを取り出す
         msgs = re.findall(r"Error code: (\d+) - .*?'message': \\?[\"'](.+?)\\?[\"'], 'type'", log.getvalue())
+        if not msgs:  # 新しい版の azure-ai-evaluation は、エラーを平文で書く
+            msgs = re.findall(r"Error code: (\d+) - (.+?)(?: \[Error reference.*)?$",
+                              log.getvalue(), re.M)
         print("\n採点に失敗した評価器があります（error の欄）。")
         if msgs:
             code, msg = msgs[-1]
