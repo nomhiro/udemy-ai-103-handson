@@ -1,5 +1,6 @@
-agent-framework-foundry
-agent-framework-orchestrations
+agent-framework-core==1.19.0
+agent-framework-foundry==1.13.1
+agent-framework-orchestrations==1.2.0
 aiohttp
 azure-identity
 python-dotenv
