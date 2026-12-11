@@ -99,6 +99,11 @@ resource project 'Microsoft.CognitiveServices/accounts/projects@2026-05-01' = {
 resource deployment 'Microsoft.CognitiveServices/accounts/deployments@2026-05-01' = {
   parent: foundry
   name: deploymentName
+  // プロジェクトと同時に作ると、親（foundry）の更新が重なって RequestConflict になることがある。
+  // プロジェクトができてからデプロイを作る
+  dependsOn: [
+    project
+  ]
   sku: {
     name: skuName
     capacity: capacity
