@@ -102,8 +102,8 @@ python main.py
 ```text
 [入力] input.wav（5.1 秒・16000 Hz・163,246 バイト）
 ① STT: キーを使わずにAzureへ接続する方法を教えてください。
-② LLM（gpt-5.4）: Azureへはキーの代わりに Microsoft Entra ID を使って認証し、…（2文以内）
-③ TTS: output.wav に書き出しました（22.1 秒・16000 Hz・708,846 バイト）
+② LLM（gpt-5.4）: Azureへキーを使わずに接続するには、Microsoft Entra ID で認証する方法が一般的で、アプリやスクリプトではマネージド ID やサービス プリンシパルを使い、必要な RBAC 権限を Azure リソースに割り当てます。…（2文目は省略）
+③ TTS: output.wav に書き出しました（30.6 秒・16000 Hz・980,846 バイト）
 ```
 - ① は `input.wav` の音声を文字にした結果です。
 - ② はその文字に LLM が答えたものです（実行のたびに文面は変わります）。読み上げる前提なので、instructions で「記号や箇条書きを使わず、2文以内」と頼んでいます。
@@ -114,9 +114,9 @@ python main.py
 python main.py stt output.wav
 ```
 ```text
-[STT] output.wav: Azureへは、キーの代わりにMicrosoft entra IDを使って認証し、…一般的です。
+[STT] output.wav: Azureへキーを使わずに接続するには、 Microsoft entra IDで認証する方法が一般的で、アプリやスクリプトではマネージドIDやサービスプリンシパルを使い、必要なルバック権限をAzure resourceに割り当てます。
 ```
-TTS で作った音声を STT で文字に戻すと、②の答えとほぼ同じ文が返ります（英字の大文字・小文字や句読点は少し変わることがあります）。**このサンプルの `recognize_once()` は、最初の1文（無音で区切られるまで）だけを認識します**。2文目以降も文字にしたいときは、連続認識（`start_continuous_recognition()`）を使います。
+TTS で作った音声を STT で文字に戻すと、②の答えの1文目とほぼ同じ文が返ります。表記は元に戻らないことがあります（上の例では `Entra` が `entra`、`RBAC` が「ルバック」、「リソース」が `resource` になっています。答えの文面は実行のたびに変わります）。**このサンプルの `recognize_once()` は、最初の1文（無音で区切られるまで）だけを認識します**。2文目以降も文字にしたいときは、連続認識（`start_continuous_recognition()`）を使います。
 
 ### 9. わざと失敗させる
 入力ファイルが無い場合：
@@ -149,7 +149,7 @@ Remove-Item input.wav, output.wav
 - **キーレスの Speech SDK**：`SpeechConfig(token_credential=<資格情報>, endpoint=<カスタムドメイン>)`。STT（`SpeechRecognizer`）も TTS（`SpeechSynthesizer`）も同じ書き方です。キー認証なら `SpeechConfig(subscription=<キー>, region=<リージョン>)` です。
 - **リソース ID ＋トークン（`aad#<リソースID>#<トークン>`）**：`token_credential` に対応していない場面（REST や一部の SDK 呼び出し）で使う書き方です。このサンプルでは使いません。
 - **カスタムドメインは後から変更できない**：キーレスの前提なので、リソースを作るときに付けます。
-- **`recognize_once()` は1発話だけ**（無音で区切られるか、最長約30秒）。長い音声や会議の文字起こしは連続認識やバッチ文字起こしを使います。
+- **`recognize_once()` は1発話だけ**（無音で区切られるまで。1回で処理する音声の長さにも上限があります）。長い音声や会議の文字起こしは連続認識やバッチ文字起こしを使います。
 - 音声の入出力は `AudioConfig(filename=…)`／`AudioOutputConfig(filename=…)` でファイルにも、既定のマイク・スピーカーにもできます。
 
 ## つまずき
