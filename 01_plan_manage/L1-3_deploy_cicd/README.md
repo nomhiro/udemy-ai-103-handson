@@ -212,12 +212,14 @@ az cognitiveservices account purge --name $ACCOUNT --resource-group $RG --locati
 - **モデル名/バージョン・SKU・API バージョン**は変動します。`list-models` と公式ドキュメントで都度確認。
 - `microsoft/ai-agent-evals` は**プレビュー**です（hosted agent 自体は GA）。
 
-## 最下位のクォータティアのとき（`gpt-5-mini` に読み替える）
+## 最下位のクォータティアのとき（クォータ画面で確かめ、0 なら動画で学ぶ）
 
-クォータティアが最下位（Free Tier / Tier 0）のサブスクリプションには、`gpt-5.4-nano` の割り当てがありません（手順7が `insufficient quota` で失敗します。ティアの確かめ方は L0-3 の README の手順2）。その場合は、新しいサブスクリプションでも使える `gpt-5-mini` に読み替えます。**モデル名とバージョンの両方**を書き換えてください。
+クォータティアが最下位（Free Tier / Tier 0）のサブスクリプションには、`gpt-5.4-nano` の割り当てがありません（手順7が `insufficient quota` で失敗します。ティアの確かめ方は L0-3 の README の手順2）。ポータルの **管理 → クォータ** で、チャットモデルの行の値を確かめてください（2026-12-12 の Learn の Tier 0 の表では `gpt-5-mini` は 0 TPM）。チャットモデルが 0 なら、Tier 0 は増加申請もできないので、ティアが上がるまで、このハンズオンは動画で学んでください。
 
-- 手順6：`query` の `'gpt-5.4-nano'` を `'gpt-5-mini'` にする
-- 手順7：`--model-name gpt-5-mini` と `--model-version "2025-08-07"` にする
-- 手順9・10：`--parameters` の末尾に `modelName=gpt-5-mini modelVersion=2025-08-07` を足す（足さないと、テンプレートの既定値 `gpt-5.4-nano` でデプロイを書き換えようとします）
+上限が 0 でないチャットモデルがあれば、そのモデルに替えて進められます。**モデル名とバージョンの両方**を書き換えてください（バージョンは手順6の一覧で確かめます）。
+
+- 手順6：`query` の `'gpt-5.4-nano'` を `'<モデル名>'` にする
+- 手順7：`--model-name <モデル名>` と `--model-version "<バージョン>"` にする
+- 手順9・10：`--parameters` の末尾に `modelName=<モデル名> modelVersion=<バージョン>` を足す（足さないと、テンプレートの既定値 `gpt-5.4-nano` でデプロイを書き換えようとします）
 
 ほかの手順はそのままです。`.env` の `DEPLOYMENT_NAME` はデプロイ名の `chat` のままで変わりません。詳しくは [FAQ.md](../../FAQ.md) の 1-2 を見てください。
