@@ -104,7 +104,7 @@ az cognitiveservices account deployment create `
   --sku-capacity 10 `
   --query "{name:name, state:properties.provisioningState}" -o table
 ```
-`insufficient quota` で失敗したら、`gpt-5-mini`（バージョン `2025-08-07`）に読み替え、手順11で `.env` の `MODEL_DEPLOYMENT` も合わせます。
+`insufficient quota` で失敗したら、ポータルの **管理 → クォータ** でチャットモデルの行の値を確かめます。上限が 0 でないチャットモデルがあれば、そのモデル（名前とバージョン）に替え、手順11で `.env` の `MODEL_DEPLOYMENT` も合わせます。0 なら、Tier 0 は増加申請もできないので、ティアが上がるまで動画で学んでください（[FAQ.md](../../FAQ.md)）。
 
 ### 6. いま自分に効いているロールを確かめる
 ```powershell
