@@ -159,8 +159,8 @@ OK   gpt-5.1 {'reasoning': {'effort': 'medium'}}  → 答え 2（うち推論ト
 400  gpt-5.1 {'reasoning': {'effort': 'medium'}, 'temperature': 0.2}  → Unsupported parameter: 'temperature' is not supported with this model.
 400  gpt-5.1 {'reasoning': {'effort': 'minimal'}}  → Unsupported value: 'minimal' is not supported with the 'gpt-5.1-2025-11-13' model. Supported values are: 'none', 'low', 'medium', and 'high'.
 ```
-- 1行目：推論の強さが既定の `none`（推論しない）のときは、`temperature` が通りました（講座の検証。`gpt-5.1` の場合で、Learn には書かれていない挙動です）。
-- 2〜3行目：推論を有効にする（`medium`）と推論トークンが出て、`temperature` を付けると 400 になります。Learn の Azure OpenAI reasoning models も、一部の例外（本文では GPT-6 Astra）を除き、推論モデルは `temperature`・`top_p` などを使えないとしています。**出力を調整したいときは、推論させるならサンプリングではなく、推論の強さと指示（完了の条件・出力の形）で調整します。**
+- 1行目：推論の強さが既定の `none`（推論しない）のときは、`temperature` が通りました（講座の検証。`gpt-5.1` の場合で、Learn の reasoning models のページには書かれていない挙動です）。
+- 2〜3行目：推論を有効にする（`medium`）と推論トークンが出て、`temperature` を付けると 400 になります。Learn の Azure OpenAI reasoning models も、一部の例外（GPT-6 系）を除き、推論モデルは `temperature`・`top_p` などを使えないとしています。**出力を調整したいときは、推論させるならサンプリングではなく、推論の強さと指示（完了の条件・出力の形）で調整します。**
 - 4行目：推論の強さに使える値は**モデルごとに違います**。`minimal` は `gpt-5`・`gpt-5-mini` などの値で、`gpt-5.1` は `none`／`low`／`medium`／`high` です。エラーメッセージに使える値が出ます。
 
 ### 9. 後片付け
