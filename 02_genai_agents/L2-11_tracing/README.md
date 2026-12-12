@@ -167,7 +167,7 @@ assistant	tool_call	get_inventory	{"product_code":"ZZ9"}
 tool	tool_call_response			{"error": "unknown product_code: ZZ9"}
 ```
 - 1行目は、モデル（`assistant`）の依頼です。`get_inventory` を引数 `{"product_code":"ZZ9"}` で呼ぶよう依頼しています。**モデルは質問の商品コードをそのまま渡しており、引数の取り違えではない**ことが分かります。
-- 2行目は、アプリ（`tool`）が返した結果です。`error` が返っており、ここが失敗の原因だと分かります。モデルはこれを読んで「確認できませんでした」と答えています。
+- 2行目は、アプリ（`tool`）が返した結果です。`error` が返っており、ここが失敗の原因だと分かります。モデルはこれを読んで「取得できませんでした」と答えています。
 - 同じ `chat` の span には、入力・出力のトークン数（`gen_ai.usage.input_tokens`／`gen_ai.usage.output_tokens`）と、応答の本文（`gen_ai.output.messages`）も入っています（講座の検証では入力 149・出力 55 トークン。実行のたびに変わります）。本文は個人情報を含みうるので、トレースを読める人を絞ります。アプリ側の span に本文を記録するかどうかは `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` で切り替えます（このコードは開発用に `true`）。
 
 ### 10. 静かな失敗を、属性で探す
@@ -202,6 +202,7 @@ az monitor app-insights query --resource-group $RG --app ai103-appinsights `
 |---|---|
 | 実行時に接続文字列の取得で失敗（接続が見つからない） | 手順3で `AppInsights` の接続があるか確かめる。無ければ L1-6 の手順4・5 |
 | 手順8〜10で何も表示されない | 取り込みに数分かかります。待って再実行。`operation_Id` の貼り間違いも確かめる |
+| 手順7から1時間以上たってから手順8〜10を打つと、何も表示されない | `az monitor app-insights query` は、既定で直近1時間（`--offset 1h`）のデータしか検索しません。手順8・9は `--offset 24h` のように範囲を広げて打ち直します。手順10は KQL の `ago(1h)` も同じだけ広げます（例：`ago(24h)` と `--offset 24h`） |
 | 手順8〜10で `Forbidden`／権限エラー | Application Insights に Log Analytics Reader 以上が要ります（テーブルが保護されている場合は Privileged Monitoring Data Reader も） |
 | エージェントの span（`create_agent`・`invoke_agent`）が出ない | `AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING=true` が `instrument()` より前に設定されているか（設定し忘れは警告だけでエラーにならない） |
 | `responsesapi` の span が無い／別のトレースに分かれる | OpenAI クライアントを `instrument()` の**後**に `get_openai_client()` で取っているか |
