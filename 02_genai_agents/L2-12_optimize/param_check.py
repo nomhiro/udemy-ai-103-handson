@@ -1,7 +1,7 @@
 """L2-12 推論するときと推論しないときで、使えるパラメーターが違うことを確かめる。
 
 同じ短い質問を、temperature や reasoning（推論の強さ）を付けて送り、通るか 400 になるかを表示する。
-Learn（Azure OpenAI reasoning models）は、推論モデルでは temperature・top_p などを使えないとしている。
+Learn（Azure OpenAI reasoning models）は、一部の例外を除き、推論モデルでは temperature・top_p などを使えないとしている。
 gpt-5.1 は推論の強さの既定が none（推論しない）で、そのときは temperature も通る。
 """
 

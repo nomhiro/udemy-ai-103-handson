@@ -159,8 +159,8 @@ OK   gpt-5.1 {'reasoning': {'effort': 'medium'}}  → 答え 2（うち推論ト
 400  gpt-5.1 {'reasoning': {'effort': 'medium'}, 'temperature': 0.2}  → Unsupported parameter: 'temperature' is not supported with this model.
 400  gpt-5.1 {'reasoning': {'effort': 'minimal'}}  → Unsupported value: 'minimal' is not supported with the 'gpt-5.1-2025-11-13' model. Supported values are: 'none', 'low', 'medium', and 'high'.
 ```
-- 1行目：推論の強さが既定の `none`（推論しない）なので、`temperature` が通ります。
-- 2〜3行目：推論を有効にする（`medium`）と推論トークンが出て、`temperature` を付けると 400 になります。Learn の Azure OpenAI reasoning models も、推論モデルは `temperature`・`top_p` などを使えないとしています。**出力を調整したいときは、推論させるならサンプリングではなく、推論の強さと指示（完了の条件・出力の形）で調整します。**
+- 1行目：推論の強さが既定の `none`（推論しない）のときは、`temperature` が通りました（講座の検証。`gpt-5.1` の場合で、Learn には書かれていない挙動です）。
+- 2〜3行目：推論を有効にする（`medium`）と推論トークンが出て、`temperature` を付けると 400 になります。Learn の Azure OpenAI reasoning models も、一部の例外（本文では GPT-6 Astra）を除き、推論モデルは `temperature`・`top_p` などを使えないとしています。**出力を調整したいときは、推論させるならサンプリングではなく、推論の強さと指示（完了の条件・出力の形）で調整します。**
 - 4行目：推論の強さに使える値は**モデルごとに違います**。`minimal` は `gpt-5`・`gpt-5-mini` などの値で、`gpt-5.1` は `none`／`low`／`medium`／`high` です。エラーメッセージに使える値が出ます。
 
 ### 9. 後片付け
@@ -174,7 +174,7 @@ Remove-Item -Recurse -Force .venv, .env
 - **プロンプト改善**：役割・対象・出力形式・分量を明確にすると、出力がそろう（推論しないモデル・推論しない設定で効く技法）。
 - **self-critique**：生成 → 批評 → 改稿のループ。呼び出しが増えるので、コストと遅延も増える。**重要な回答に絞って使う**。
 - **「良くなった」は評価器で裏を取る**。このコードは採点しない。L2-5 の評価器で baseline と改稿を同じ観点で採点して比べる（測って・直して・また測る）。
-- **推論モデルでは技法とパラメーターが変わる**：技法ページの技法（few-shot・CoT など）は推奨されない（目的・制約・出力の形は明確に伝える）／推論を有効にしたときは `temperature`・`top_p` を使わない／推論トークンも出力トークンとして課金される／推論の強さの既定と使える値はモデルごとに違う（`gpt-5.1` は既定 `none`）。モデルや推論の強さを替えたら、プロンプトを見直して測り直す。
+- **推論モデルでは技法とパラメーターが変わる**：技法ページの技法（few-shot・CoT など）は推奨されない（目的・制約・出力の形は明確に伝える）／推論を有効にしたときは `temperature`・`top_p` を使わない（使えるのは一部の例外のモデルだけ。モデルごとに Learn で確かめる）／推論トークンも出力トークンとして課金される／推論の強さの既定と使える値はモデルごとに違う（`gpt-5.1` は既定 `none`）。モデルや推論の強さを替えたら、プロンプトを見直して測り直す。
 
 ## つまずき
 | 症状 | 対処 |
