@@ -90,7 +90,7 @@ python main.py
 === ① NMT 多言語翻訳 ===
 原文: ご来店ありがとうございます。本日のおすすめをご案内します。
   [en] Thank you for visiting. Here are today's recommendations.
-  [es] Gracias por visitarnos. Aquí tienes las recomendaciones de hoy.
+  [es] Gracias por visitar. Aquí están las recomendaciones de hoy.
   [de] Vielen Dank für Ihren Besuch. Hier sind die heutigen Empfehlungen.
 
 === ② LLM トーン制御（英語：formal vs informal／デプロイ: gpt-5.4）===
@@ -133,7 +133,7 @@ Remove-Item Env:LLM_DEPLOYMENT
 ```
 
 ### 9. 後片付け
-このレッスンでは Azure のリソースを作っていないので、削除するものはありません（課金は翻訳した文字数とトークンの分だけで、1円未満です）。`gpt-5.4` のデプロイは後のレッスンでも使うので、残しておきます。
+このレッスンでは Azure のリソースを作っていないので、削除するものはありません（翻訳した文字数と LLM のトークンに応じた課金が発生します。単価はリージョンや価格レベルで変わるので、料金ページで確かめてください）。`gpt-5.4` のデプロイは後のレッスンでも使うので、残しておきます。
 
 ## 注意点（試験の論点）
 - **NMT と LLM は同じ API**：`targets` の要素に `deploymentName` を書くと LLM 翻訳、書かないと NMT（汎用モデル）。カスタム翻訳（Custom Translator）のモデルを使うときは、`deploymentName` にカテゴリ ID を書きます。

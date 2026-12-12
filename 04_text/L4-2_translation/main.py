@@ -3,7 +3,7 @@
 Azure Translator テキスト翻訳API（GA 2026-06-06）で
  ① NMT で多言語翻訳（deploymentName 省略＝general）
  ② LLM でトーン制御（formal vs informal）
-を実行する。キーレス認証（Entra ID）を第一選択、キーはフォールバック。
+を実行する。勧めるのはキーレス認証（Entra ID）。ただし TRANSLATOR_KEY に値があれば、キー認証が先に使われる。
   python main.py            ① と ② を実行
   python main.py nmt-tone   NMT（deploymentName なし）に tone を付けても訳文が変わらないことを確かめる
 """
@@ -24,7 +24,7 @@ LLM_DEPLOYMENT = os.getenv("LLM_DEPLOYMENT")
 API_VERSION = "2026-06-06"
 URL = f"{ENDPOINT}/translator/text/translate?api-version={API_VERSION}"
 
-# キーレス（Entra ID）を第一選択。KEY があればキー認証にフォールバック。
+# KEY に値があればキー認証を先に使い、空ならキーレス（Entra ID）で呼ぶ。
 _credential = DefaultAzureCredential()
 
 
