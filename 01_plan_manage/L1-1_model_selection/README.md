@@ -131,33 +131,36 @@ az rest --method get `
 ```
 > ⚠️ `api-version` は更新が速く、通る値が入れ替わります（2026-09-23実測：`2026-05-01` は通り、`2023-05-01` や `2026-09-01` は404）。404 のエラーメッセージに「サポートされる api-version の一覧」が出るので、その中の値に差し替えてください。
 
-**最下位ティアで既定クォータが付与されるのは次の4モデルだけ**です（すべて GlobalStandard）。
+**最下位ティアの表に載っているのは次の4モデルだけ**です（すべて GlobalStandard。2026-12-12 に確かめた Learn の表）。
 
 | モデル | 既定クォータ | 新しいサブスクリプションで使えるか |
 |---|---|---|
-| `gpt-4.1-mini` | 200,000 TPM | 使えない（非推奨＝Deprecated） |
-| `gpt-5-mini` | 500,000 TPM | **使える** |
+| `gpt-4.1-mini` | 200,000 TPM | 新しく作れるとは限らない（非推奨＝Deprecated） |
+| `gpt-5-mini` | **0 TPM**（2026-10 の表では 500,000 TPM） | 表の上では割り当て無し |
 | `o4-mini` | 100,000 TPM | 使えない（2026-11-19 に退役済み） |
 | `text-embedding-3-small` | 1,000,000 TPM | 使える（埋め込みモデル） |
 
-`o4-mini` は 2026-11-19 に退役し、`gpt-4.1-mini` は非推奨（Deprecated）で、そのサブスクリプションで以前にデプロイしたことが無い「新しい顧客」はデプロイできません。**作りたてのサブスクリプションで使えるチャットモデルは `gpt-5-mini` だけ**です（詳しくはリポジトリ直下の [FAQ.md](../../FAQ.md)）。
+`o4-mini` は 2026-11-19 に退役し、`gpt-4.1-mini` は非推奨（Deprecated）です（Learn のモデルのライフサイクルでは、Deprecated のモデルに新しいデプロイを作れるのは既存の顧客です）。さらに 2026-12-12 の表では、`gpt-5-mini` も 0 TPM です。表と実際の割り当てが食い違うこともあるので、ポータルの **管理 → クォータ** で、チャットモデルの行の値を確かめてください。チャットモデルが 0 なら、Tier 0 は増加申請もできないので、ティアが上がるまで動画で学びます（詳しくはリポジトリ直下の [FAQ.md](../../FAQ.md)）。
 
 ### 対処1：このレッスンは動画で確かめる
-最下位ティアで使えるチャットモデルは `gpt-5-mini` の1つだけなので、**大小の2つのモデルをそろえられず、このレッスンの比較は実行できません**（同じモデルを2回呼んでも、大小の差は比べられません）。手順2〜7は省き、大小の比較は動画で確かめてください。コードの読み解きは、手元の `main.py` を開いて動画と一緒に進められます。ティアが上がったら（対処3）、手順1から実行してください。Hello, Foundry で `gpt-5.4-nano` を `gpt-5-mini` に読み替えた人は、先に Hello, Foundry の手順6で `gpt-5.4-nano` もデプロイしておきます。
+最下位ティアでは、大小2つのチャットモデルをそろえられないことが多く、その場合は**このレッスンの比較は実行できません**（同じモデルを2回呼んでも、大小の差は比べられません）。手順2〜7は省き、大小の比較は動画で確かめてください。コードの読み解きは、手元の `main.py` を開いて動画と一緒に進められます。ティアが上がったら（対処3）、手順1から実行してください。Hello, Foundry で `gpt-5.4-nano` を別のモデルに替えた人は、先に Hello, Foundry の手順6で `gpt-5.4-nano` もデプロイしておきます。
 
-> ほかのレッスンで最下位ティアの代わりに使う `gpt-5-mini` は、次のコマンドでデプロイします（各レッスンの README と [FAQ.md](../../FAQ.md) から参照しています。手順1の `$FOUNDRY` を使うので同じターミナルで実行）。
+> ほかのレッスンで、最下位ティアのときに既定のモデルの代わりに使うチャットモデルは、次のコマンドでデプロイします。管理 → クォータで上限が 0 でないモデルだけが対象です（上限が 0 のモデルは、このコマンドも割り当て不足で失敗します）。各レッスンの README と [FAQ.md](../../FAQ.md) から参照しています。手順1の `$FOUNDRY` を使うので、同じターミナルで実行します。
 > ```powershell
+> $MODEL = "<上限が 0 でないチャットモデルの名前>"
+> az cognitiveservices model list --location japaneast --query "[?model.name=='$MODEL'].{name:model.name,version:model.version}" -o table
+> $VER = "<上の一覧のバージョン>"
 > az cognitiveservices account deployment create `
 >   --name $FOUNDRY --resource-group rg-ai103 `
->   --deployment-name gpt-5-mini --model-name gpt-5-mini --model-version "2025-08-07" `
+>   --deployment-name $MODEL --model-name $MODEL --model-version $VER `
 >   --model-format OpenAI --sku-capacity 10 --sku-name GlobalStandard `
 >   --query "{name:name, state:properties.provisioningState}" -o table
 > ```
-> バージョンは更新されます。通らないときは `az cognitiveservices model list --location japaneast --query "[?model.name=='gpt-5-mini'].{name:model.name,version:model.version}" -o table` で確認してください（2026-10-23 時点：gpt-5-mini は 2025-08-07）。
+> 2行目の一覧で、いま使えるバージョンを確かめてから `$VER` に入れます。デプロイ名はモデル名と同じにしているので、各レッスンの `.env` には `$MODEL` の値を書きます。
 
 ### 対処2：ティアが上がってからクォータ増加を申請する
 **最下位ティア（Free Tier / Tier 0）のサブスクリプションは、クォータ増加の申請の対象外です**（Microsoft Learn「Azure OpenAI in Microsoft Foundry Models quotas and limits」）。まず対処3のとおりティアが上がるのを待ちます。Tier 1 以上になったら、Foundry ポータルのプロジェクトで **Manage → Quota** から申請します（ポータルから出せないときは [クォータ増加申請フォーム](https://aka.ms/oai/stuquotarequest)）。**サブスクリプション・リージョン・モデル名・希望 TPM** を明記します（サブスクリプションの **Owner** または **Contributor** が必要）。承認されてもティアは変わらず、割り当てだけ増えます。反映まで最大15分。このレッスンで使う `gpt-5.4` と `gpt-5.4-nano` は、両方とも申請に書いてください。
-> 申請は「**既存クォータを実際に使っている顧客が優先**」されます。ほかのレッスンで `gpt-5-mini` を実際に使ってから申請すると通りやすくなります。
+> 申請は「**既存クォータを実際に使っている顧客が優先**」されます。Tier 1 以上になったら、ほかのレッスンで実際に推論を回してから申請すると通りやすくなります（Tier 0 のあいだは申請できません）。
 
 ### 対処3：待つ（自動昇格）
 ティアは**消費実績と支払い履歴に応じて自動的に昇格**します。講座を進めるうちに上位モデルも使えるようになります。
@@ -168,7 +171,7 @@ az rest --method get `
 | 別のリージョンでデプロイする | **効きません。** Global Standard のクォータは 2026年5月以降、サブスクリプション単位で**全リージョン共通の1プール**。ポータルの Quota 画面の **Scope 列**が `Global` / `Data Zone` ならこの新方式（リージョン名なら従来のリージョン別方式で、変更が効く可能性あり） |
 | TPM（容量）を最小にして再試行 | 割り当てがゼロなら不可 |
 | Data Zone Standard / Standard に切り替える | 別プールだが、最下位ティアには対象モデルの行が無いため不可 |
-| Instant access（プレビュー）を使う | デプロイ不要だが**同じ per-model global quota を消費**し、**West US 3 のプロジェクト限定**。`gpt-5-mini` などは試せるが、割り当てゼロのモデルは同じく不可 |
+| Instant access（プレビュー）を使う | デプロイ不要だが**同じ per-model global quota を消費**し、**West US 3 のプロジェクト限定**。割り当てのあるモデルは試せるが、割り当てゼロのモデルは同じく不可 |
 
 ## つまずきポイント
 | 症状 | 対処 |
