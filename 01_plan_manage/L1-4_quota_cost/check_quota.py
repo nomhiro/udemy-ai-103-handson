@@ -45,7 +45,7 @@ def show_quota_tier():
 
     ティアの表に載っているモデルにしか既定クォータが付かないため、
     「カタログにあるのにデプロイできない (insufficient quota)」の切り分けは、まずここを見る。
-    最下位ティア(Free Tier / Tier 0)で割り当てが付くのは 4 モデルだけ。
+    最下位ティア(Free Tier / Tier 0)の表に載るのは 4 モデルだけ(2026-12-12 の Learn の表では gpt-5-mini は 0 TPM)。
     """
     url = (
         f"{ARM}/subscriptions/{SUBSCRIPTION_ID}"
