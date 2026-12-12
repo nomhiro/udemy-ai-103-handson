@@ -3,7 +3,7 @@
 同じレビュー群を、①**生成プロンプト版**（Responses API の structured outputs）と ②**既製機能版**（Azure Language の感情分析＋NER）の2通りで分析し、結果の違いを比較するハンズオンです。
 
 > 対応レクチャー：実践 `L4-1-3`
-> 認証は**キーレス**（`az login` ＋ `DefaultAzureCredential`）。APIキーは使いません。Azure のリソースは新しく作りません（使ったトークン・呼び出し分だけ課金されます）。
+> 認証は**キーレス**（`az login` ＋ `DefaultAzureCredential`）。APIキーは使いません。Azure のリソースは新しく作りません（使ったトークンと呼び出しに応じた課金が発生します。単価は料金ページで確かめてください）。
 
 ## ファイル構成
 | ファイル | 役割 |
