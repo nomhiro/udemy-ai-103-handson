@@ -58,7 +58,7 @@ az cognitiveservices account deployment create `
   --sku-name GlobalStandard `
   --query "{name:name, state:properties.provisioningState}" -o table
 ```
-- `State` が `Succeeded` になればOKです。デプロイを置いておくだけでは課金されません（呼び出した分だけ）。
+- `State` が `Succeeded` になればOKです。デプロイを置いておくだけでは課金されません（課金は呼び出したトークンに応じて発生します）。
 - `insufficient quota` で失敗したら、下の「クォータ不足でモデルをデプロイできないとき」を見てください（最下位ティアでは、このレッスンの比較は動画で確かめます）。
 - `--model-version` は更新されます。通らないときは `az cognitiveservices model list --location japaneast --query "[?model.name=='gpt-5.4'].model.version" -o tsv` で現行の値を確認してください。
 

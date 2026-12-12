@@ -170,7 +170,7 @@ Remove-Item Env:JUDGE_IS_REASONING_MODEL
 | `error` の欄と `404`（DeploymentNotFound） | `JUDGE_DEPLOYMENT` がデプロイ名と一致しているか（手順2の name） |
 | `error` の欄と `400` の `max_tokens` | 推論モデルの採点役に `is_reasoning_model=True` が渡っていない（手順9）。`Remove-Item Env:JUDGE_IS_REASONING_MODEL` と、`.env` の `JUDGE_IS_REASONING_MODEL=true` を確認 |
 | 時間がかかる | 採点役の呼び出しが `429` で待たされている。SDK が自動で再試行するので待つ |
-| `gpt-5.1` のデプロイが無い | 次のコマンドで作ります（課金は使ったトークン分だけ）。`az cognitiveservices account deployment create --name $FOUNDRY --resource-group $RG --deployment-name gpt-5.1 --model-name gpt-5.1 --model-version 2025-11-13 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 10` |
+| `gpt-5.1` のデプロイが無い | 次のコマンドで作ります（課金は使ったトークンに応じて発生します）。`az cognitiveservices account deployment create --name $FOUNDRY --resource-group $RG --deployment-name gpt-5.1 --model-name gpt-5.1 --model-version 2025-11-13 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 10` |
 | `gpt-5.1` が `insufficient quota` でデプロイできない | 最下位のクォータティアです（[FAQ.md](../../FAQ.md)）。管理 → クォータでチャットモデルの値を確かめ、上限が 0 でないモデルがあれば、そのデプロイ名を `.env` の `JUDGE_DEPLOYMENT` にします（推論モデルなら `JUDGE_IS_REASONING_MODEL=true`、推論モデルでなければ `false`）。講座の検証では、`gpt-5-mini` でも3件目の根拠性だけが fail になりました。0 なら、ティアが上がるまで動画で学びます（Tier 0 は増加申請の対象外） |
 
 ## 後片付け

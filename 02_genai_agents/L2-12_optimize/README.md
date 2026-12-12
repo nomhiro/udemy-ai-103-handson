@@ -69,7 +69,7 @@ az cognitiveservices account deployment list `
   --resource-group $RG `
   --query "[].{name:name, model:properties.model.name, sku:sku.name}" -o table
 ```
-一覧に `gpt-5.1` があればOKです。無いときは、L2-10 の README の手順2のコマンドで作ります（デプロイ自体は無料。課金は使ったトークン分だけ）。
+一覧に `gpt-5.1` があればOKです。無いときは、L2-10 の README の手順2のコマンドで作ります（デプロイを置くだけでは課金されません。課金は使ったトークンに応じて発生します）。
 
 ### 3. プロジェクトのエンドポイントを取得する
 ```powershell
