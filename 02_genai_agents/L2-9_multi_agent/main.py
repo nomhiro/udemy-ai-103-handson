@@ -74,7 +74,7 @@ async def main() -> None:
     delegated = Counter()  # マネージャーが次の担当に選んだ回数（＝委譲の回数）
     rounds = 0             # 進捗台帳の更新回数（＝調整ラウンド）
     last_speaker = None    # 直前に出力した話者（見出しを出す判定用）
-    # ストリーミング実行（旧 API の run_stream() は廃止 → run(..., stream=True)）
+    # ストリーミング実行（この版では run_stream() ではなく run(..., stream=True) を使う）
     async for event in workflow.run(task, stream=True):
         if event.type == "magentic_orchestrator":
             # マネージャーの節目（計画作成・再計画・進捗台帳の更新）
