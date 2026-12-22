@@ -44,7 +44,8 @@ def main():
 
     except Exception as ex:
         print(f"[エラー] デプロイのスモークテストに失敗: {ex}")
-        print("ヒント: デプロイ名・エンドポイント・az login・RBAC ロール（Cognitive Services User 等）を確認。")
+        print("ヒント: デプロイ名・エンドポイント・az login・RBAC ロール（Cognitive Services User 等）を確認します。")
+        
 
 
 if __name__ == "__main__":
