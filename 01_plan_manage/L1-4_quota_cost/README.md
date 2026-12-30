@@ -17,7 +17,7 @@
 ## 前提
 - L0-3（Hello, Foundry）を終えていること（講座共通のリソースグループ `rg-ai103`・Foundry リソース・プロジェクト `ai103-project`・Foundry User ロール）。
 - L1-1 でデプロイした `gpt-5.4` を使います（無い場合は、L1-1 の README 手順2でデプロイします。最下位のクォータティアで `gpt-5.4` を置けない場合は、管理 → クォータでチャットモデルの値を確かめ、上限が 0 でないモデルがあれば `.env` の `MODEL_DEPLOYMENT` をそのデプロイ名にします。0 なら、ティアが上がるまで動画で学びます。Tier 0 は増加申請の対象外です）。
-- ロール：クォータの閲覧は、サブスクリプションで **Reader 以上**（最小権限なら **Cognitive Services Usages Reader**）。タグ付与は対象リソースに **Contributor** 以上。
+- ロール：クォータの閲覧は、サブスクリプションで **Reader 以上**（Usages API だけなら **Cognitive Services Usages Reader** でも可）。タグ付与は対象リソースに **Contributor** 以上。
 - **新しいリソースは作りません**。講座共通のリソースにタグを足すだけです。
 
 ## 進め方（コピペで実行できます）
@@ -147,13 +147,13 @@ japaneast (GlobalStandard): <上限-使用> 利用可能
 ## つまずきポイント
 | 症状 | 対処 |
 |---|---|
-| `check_quota.py` で 403 | サブスクリプションに **Reader** 以上（または **Cognitive Services Usages Reader**）を付与 |
+| `check_quota.py` で 403 | サブスクリプションに **Reader** 以上を付与（**Cognitive Services Usages Reader** で読めるのは Usages API だけ） |
 | `AZURE_SUBSCRIPTION_ID が未設定です` | 手順1を**同じターミナル**で実行したか確認（別ターミナルでは環境変数が消えます） |
 | `limit > 0` の行が出ない | `QUOTA_LOCATION` が共通リソースのリージョン（`japaneast`）か確認 |
 | 使いたいモデルの行がそもそも無い／`insufficient quota` でデプロイできない | **クォータティア**が原因。最下位ティア（Free Tier / Tier 0）の表に載るのは `gpt-4.1-mini` / `gpt-5-mini` / `o4-mini` / `text-embedding-3-small` だけ（`gpt-4.1-mini` は非推奨＝Deprecated、`o4-mini` は 2026-11-19 に退役済み、`gpt-5-mini` は 2026-12-12 の Learn の表では 0 TPM）。管理 → クォータでチャットモデルの値を確かめ、上限が 0 でないモデルがあれば `MODEL_DEPLOYMENT` をそのデプロイ名に替える。0 なら、ティアが上がるまで動画で学ぶ（Tier 0 は増加申請の対象外）。**リージョン変更では解決しない** → 詳細はリポジトリ直下の [`FAQ.md`](../../FAQ.md) |
 | `model not found` | `MODEL_DEPLOYMENT` が**デプロイ名**と一致しているか（カタログ名でなくデプロイ名） |
 | 429 が再現しない | 正常。クォータ超過時に自動再試行される形であることを確認する目的 |
-| ティアが取得できない | `quotaTiers` はプレビュー API。取得できなくても後続の確認は続行される |
+| ティアが取得できない | サブスクリプションに **Reader** 以上のロールがあるかを確かめる。取得できなくても後続の確認は続行される |
 
 ## 後片付け
 - このハンズオンは**推論を数回**するだけです（使ったトークンに応じた課金が発生します。単価は料金ページで確かめてください）。`check_quota` とタグは無料です。**新しいリソースは作っていません**。

@@ -36,7 +36,7 @@ def speech_config() -> speechsdk.SpeechConfig:
 
 
 def wav_info(path: str) -> str:
-    """wav の長さとサイズ（動画では音が聞こえないので、数字で確かめる）。"""
+    """wav の長さとサイズを、数字で確かめる。"""
     with wave.open(path, "rb") as w:
         sec = w.getnframes() / w.getframerate()
         rate = w.getframerate()

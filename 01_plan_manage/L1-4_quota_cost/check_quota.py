@@ -7,7 +7,7 @@ Azure Resource Manager(ARM) の 3 つの REST API を、キーレス認証
 - Usages API          : サブスク×リージョンの全クォータ行 (現在使用量 currentValue / 上限 limit)
 - Model Capacities API: あるモデルを「どこに・どれだけデプロイできるか」(デプロイ前の事前チェック)
 
-必要ロール: クォータ閲覧は「Cognitive Services Usages Reader」(サブスクリプションスコープ) が最小権限。
+必要ロール: サブスクリプションの Reader 以上 (Usages API だけなら Cognitive Services Usages Reader でも可)。
 """
 import os
 
@@ -20,7 +20,7 @@ load_dotenv()
 SUBSCRIPTION_ID = os.getenv("AZURE_SUBSCRIPTION_ID")
 LOCATION = os.getenv("QUOTA_LOCATION", "japaneast")
 API_VERSION = "2026-07-01"  # ※揮発情報。az provider show で現行の GA を確認する
-TIERS_API_VERSION = "2025-10-01-preview"  # quotaTiers は執筆時点でプレビュー
+TIERS_API_VERSION = "2026-07-01"
 
 # Model Capacities API 用 (任意)
 MODEL_NAME = os.getenv("MODEL_NAME", "gpt-5.4")
@@ -57,7 +57,7 @@ def show_quota_tier():
         res = requests.get(url, headers=HEADERS, timeout=30)
         res.raise_for_status()
     except requests.HTTPError as ex:
-        # プレビュー API なので、未提供リージョン/権限不足でも後続を止めない
+        # 権限不足などで取得できなくても、後続を止めない
         print(f"(ティアを取得できませんでした: {ex})")
         return
 
@@ -129,7 +129,7 @@ def main():
         list_usages()
         list_model_capacities()
     except requests.HTTPError as ex:
-        # 403 ならロール不足 (Cognitive Services Usages Reader をサブスクスコープで付与)
+        # 403 ならロール不足 (サブスクリプションに Reader 以上を付与)
         # ※ requests.Response は 4xx/5xx のとき bool() が False になるので `is not None` で判定する
         print(f"HTTP エラー: {ex} / 応答: {ex.response.text if ex.response is not None else ''}")
     except Exception as ex:

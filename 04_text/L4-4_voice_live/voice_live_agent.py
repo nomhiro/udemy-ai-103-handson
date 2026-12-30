@@ -36,7 +36,7 @@ CHUNK = RATE * 2 // 10        # 0.1 秒分（バイト）
 
 
 def wav_info(path: str) -> str:
-    """wav の長さとサイズ（動画では音が聞こえないので、数字で確かめる）。"""
+    """wav の長さとサイズを、数字で確かめる。"""
     with wave.open(path, "rb") as w:
         sec = w.getnframes() / w.getframerate()
     return f"{sec:.1f} 秒・{os.path.getsize(path):,} バイト"
