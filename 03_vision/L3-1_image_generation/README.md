@@ -50,10 +50,10 @@
 $RG = "rg-ai103-gen"
 $LOCATION = "eastus2"
 $ACCOUNT = "ai103-gen-$(Get-Random -Minimum 10000 -Maximum 99999)"
-$DEPLOY = "gpt-image-2"
+$DEPLOY = "gpt-image-2.6-flare"
 $ACCOUNT
 ```
-- 画像生成モデル（`gpt-image-2`）を Global Standard で使えるのは eastus2・swedencentral などで、**japaneast では使えません**（`az cognitiveservices model list --location <リージョン>` で確かめられます）。
+- 画像生成モデル（`gpt-image-2.6-flare`）を Global Standard で使えるのは eastus2・swedencentral などで、**japaneast では使えません**（`az cognitiveservices model list --location <リージョン>` で確かめられます）。
 - Foundry リソースの名前はサブドメインになるので**世界で一意**にする必要があり、末尾に乱数を付けます。
 
 ### 2. リソースグループを作る（eastus2）
@@ -80,11 +80,11 @@ az cognitiveservices account create `
 az cognitiveservices account deployment create `
   --name $ACCOUNT --resource-group $RG `
   --deployment-name $DEPLOY `
-  --model-name gpt-image-2 --model-version 2026-04-21 --model-format OpenAI `
+  --model-name gpt-image-2.6-flare --model-version 2026-11-04 --model-format OpenAI `
   --sku-name GlobalStandard --sku-capacity 3 `
   --query "{name:name, model:properties.model.name, sku:sku.name, state:properties.provisioningState}" -o table
 ```
-`Succeeded` になれば完了です。`gpt-image-2` は一般提供（GA）で、利用申請は要りません。Global Standard のデプロイは、置いてあるだけでは課金されません（使った分に応じた従量課金です。課金はトークン単位で数えられ、画像のサイズや品質によって1枚あたりの額が変わります）。
+`Succeeded` になれば完了です。`gpt-image-2.6-flare` は、利用申請なしでデプロイできます。Global Standard のデプロイは、置いてあるだけでは課金されません（使った分に応じた従量課金です。課金はトークン単位で数えられ、画像のサイズや品質によって1枚あたりの額が変わります）。
 
 ### 5. 自分に Foundry User を割り当てる
 ```powershell
@@ -119,23 +119,23 @@ pip install -r requirements.txt
 cp .env.sample .env
 code .env
 ```
-開いた `.env` の `FOUNDRY_OPENAI_BASE_URL=` に手順6の URL を貼って保存します。`IMAGE_MODEL` は手順4のデプロイ名（`gpt-image-2`）のままで構いません。
+開いた `.env` の `FOUNDRY_OPENAI_BASE_URL=` に手順6の URL を貼って保存します。`IMAGE_MODEL` は手順4のデプロイ名（`gpt-image-2.6-flare`）のままで構いません。
 
 ### 9. 生成 → マスク → 編集を実行する
 ```powershell
 python main.py
 ```
 ```text
-デプロイ: gpt-image-2
+デプロイ: gpt-image-2.6-flare
 保存しました: generated.png（1024x1024）
-  生成にかかった時間: 60 秒
+  生成にかかった時間: 14 秒
 保存しました: mask.png（中央が編集対象）
 保存しました: edited.png（1024x1024）
-  編集にかかった時間: 50 秒
+  編集にかかった時間: 18 秒
 
 完了: generated.png / mask.png / edited.png を見比べてください。
 ```
-- 生成と編集はそれぞれ1分前後かかることがあります（秒数は実行のたびに変わります）。
+- 生成と編集は、それぞれ10〜20秒ほどかかります（秒数は実行のたびに変わり、混み合っているともっと長くなります）。
 - 画像の中身も実行のたびに変わります。
 
 ### 10. 3枚の画像を見比べる

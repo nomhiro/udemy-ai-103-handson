@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw
 load_dotenv()
 
 BASE_URL = os.getenv("FOUNDRY_OPENAI_BASE_URL")  # https://<resource>.openai.azure.com/openai/v1/
-IMAGE_MODEL = os.getenv("IMAGE_MODEL", "gpt-image-2")  # デプロイ名
+IMAGE_MODEL = os.getenv("IMAGE_MODEL", "gpt-image-2.6-flare")  # デプロイ名
 SIZE = "1024x1024"
 
 # キーレス認証: api_key の代わりに Entra ID のトークンプロバイダーを渡す
