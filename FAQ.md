@@ -99,7 +99,7 @@ az rest --method get `
 | レッスン | モデル | 理由 |
 |---|---|---|
 | `01_plan_manage/L1-1_model_selection` | `gpt-5.4` / `gpt-5.4-nano` | 大小**2つ**のモデルを比べるレッスンだが、最下位ティアでは大小2つのチャットモデルをそろえられないことが多い。同じモデルを2回呼んでも大小の差は比べられないので、比較は動画で確かめる（README の対処1） |
-| `03_vision/L3-1_image_generation` | `gpt-image-2` | 最下位ティアに**画像生成モデルが1つも無い** |
+| `03_vision/L3-1_image_generation` | `gpt-image-2.6-flare` | 最下位ティアに**画像生成モデルが1つも無い** |
 | `03_vision/L3-2_video_generation` | `sora-2` | 最下位ティアに**動画生成モデルが無い**。加えて `sora-2`（2025-12-08）は **2026-11-02 に退役済み（後継なし）**で、ティアに関係なく実行できない |
 | `04_text/L4-2_translation` の LLM 翻訳（②） | `gpt-5.4` | LLM 翻訳に使えるモデルは Translator が決めており、`gpt-5-mini` は `not supported` の 400 になる（講座の検証）。`.env` の `LLM_DEPLOYMENT=` を空にすると、① の NMT 翻訳だけ実行して ② はスキップする |
 
@@ -120,7 +120,7 @@ az rest --method get `
 最下位ティア（Free Tier / Tier 0）のサブスクリプションは、**申請の対象外**です。ティアが上がったあとも画像生成や動画生成を使う見込みがあるなら、申請しておく価値があります。
 
 - 申請先：Foundry ポータルのプロジェクトの **Manage → Quota**（出せないときはフォーム： https://aka.ms/oai/stuquotarequest ）
-- 記入するもの：サブスクリプションID・リージョン・モデル名（`gpt-image-2` など）・希望 TPM
+- 記入するもの：サブスクリプションID・リージョン・モデル名（`gpt-image-2.6-flare` など）・希望 TPM
 - 必要な権限：サブスクリプションの **Owner** または **Contributor**
 - コツ：申請は「**既存のクォータを実際に使っている顧客**」が優先されます。先に他のレッスンで実際に推論を回してから申請すると通りやすくなります
 - 動画生成の `sora-2`（2025-12-08）は **2026-11-02 に退役済み（後継なし）**です。申請の前に、カタログと [モデルの廃止スケジュール](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) で、使えるモデルが残っているかを確認してください

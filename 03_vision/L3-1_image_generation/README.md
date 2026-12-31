@@ -81,7 +81,7 @@ az cognitiveservices account deployment create `
   --name $ACCOUNT --resource-group $RG `
   --deployment-name $DEPLOY `
   --model-name gpt-image-2.6-flare --model-version 2026-11-04 --model-format OpenAI `
-  --sku-name GlobalStandard --sku-capacity 3 `
+  --sku-name GlobalStandard --sku-capacity 2 `
   --query "{name:name, model:properties.model.name, sku:sku.name, state:properties.provisioningState}" -o table
 ```
 `Succeeded` になれば完了です。`gpt-image-2.6-flare` は、利用申請なしでデプロイできます。Global Standard のデプロイは、置いてあるだけでは課金されません（使った分に応じた従量課金です。課金はトークン単位で数えられ、画像のサイズや品質によって1枚あたりの額が変わります）。

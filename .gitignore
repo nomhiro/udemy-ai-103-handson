@@ -25,6 +25,8 @@ desktop.ini
 *.tmp
 *.log
 result.json
+# 接続文字列が入る一時ファイル（L1-6 の手順5）
+conn.json
 out/
 
 # 音声のハンズオンで生成する wav（L4-3 など）
