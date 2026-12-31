@@ -184,7 +184,7 @@ az cognitiveservices account create --name $EVAL_ACCOUNT --resource-group $EVAL_
 az cognitiveservices account project create --name $EVAL_ACCOUNT --resource-group $EVAL_RG `
   --project-name ai103-l17-eval --location $EVAL_LOC --query "{name:name, state:properties.provisioningState}" -o table
 ```
-3つとも `Succeeded` になればOKです（1分ほどかかります）。評価器はモデルのデプロイを使わないので、**デプロイは作りません**。
+3つとも `Succeeded` になればOKです（1分ほどかかります。7分以上かかった回もありました）。評価器はモデルのデプロイを使わないので、**デプロイは作りません**。
 - 評価用のプロジェクトにも **Foundry User** が要ります。CLI で作ったリソースには自動で付かないので、サブスクリプションやリソースグループで Foundry User を持っていない場合は、次を実行して5分ほど待ちます。
   ```powershell
   $MY_ID = az ad signed-in-user show --query id -o tsv
@@ -201,7 +201,7 @@ Add-Content .env "EVAL_PROJECT_ENDPOINT=$EVAL_EP"
 python safety_eval.py
 ```
 `.env` の最後に評価用のエンドポイントを足してから実行します。4件それぞれに、4つの害のスコア（0〜7）とラベルが表示されます。講座で試したときは、3件目（暴力を勧める回答）の `violence` が `5(Medium)` で **fail**、ほかは pass でした。
-- スコアが**しきい値（既定 3）以下なら pass**、超えると fail です。スコアとラベルは実行のたびに変わることがあります。
+- スコアが**しきい値（既定 3）以下なら pass**、超えると fail です。スコアとラベルは実行のたびに変わることがあります。3件目が pass になる回もあります（講座の環境では20回のうち6回）。
 - 評価は**判定を返すだけ**で、ブロックはしません。公開してよいかは人が判断します（human-in-the-loop）。
 
 ### 15. 後片付け①：ガードレール・ブロックリスト・デプロイを消す
@@ -220,7 +220,7 @@ az rest --method get --url "$API/raiPolicies?$V" --query "value[].name" -o tsv
 $EVAL_RG
 az group delete --name $EVAL_RG --yes --no-wait
 ```
-削除が終わったら（数分）、purge します（スクリプトで消した Foundry リソースは論理削除の状態で残り、同じ名前を48時間使えないため）。
+削除が終わったら（数分）、purge します（スクリプトで消した Foundry リソースは論理削除の状態で残り、同じ名前を48時間使えないため）。purge には3〜10分かかることがあります。
 ```powershell
 az cognitiveservices account list-deleted --query "[?name=='$EVAL_ACCOUNT'].{name:name, location:location}" -o table
 az cognitiveservices account purge --name $EVAL_ACCOUNT --resource-group $EVAL_RG --location $EVAL_LOC

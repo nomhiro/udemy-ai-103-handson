@@ -147,7 +147,7 @@ Remove-Item input.wav, output.wav
 
 ## 注意点（試験の論点）
 - **キーレスの Speech SDK**：`SpeechConfig(token_credential=<資格情報>, endpoint=<カスタムドメイン>)`。STT（`SpeechRecognizer`）も TTS（`SpeechSynthesizer`）も同じ書き方です。キー認証なら `SpeechConfig(subscription=<キー>, region=<リージョン>)` です。
-- **リソース ID ＋トークン（`aad#<リソースID>#<トークン>`）**：`token_credential` に対応していない場面（REST や一部の SDK 呼び出し）で使う書き方です。このサンプルでは使いません。
+- **リソース ID ＋トークン（`aad#<リソースID>#<トークン>`）**：`token_credential` に対応していない場面（REST や一部の SDK 呼び出し）で使う書き方です。このサンプルでは使いません。L4-4 では、TTS の REST をカスタムドメイン宛てに呼び、トークンだけで通っています（講座の検証）。
 - **カスタムドメインは後から変更できない**：キーレスの前提なので、リソースを作るときに付けます。
 - **`recognize_once()` は1発話だけ**（無音で区切られるまで。1回で処理する音声の長さにも上限があります）。長い音声や会議の文字起こしは連続認識やバッチ文字起こしを使います。
 - 音声の入出力は `AudioConfig(filename=…)`／`AudioOutputConfig(filename=…)` でファイルにも、既定のマイク・スピーカーにもできます。

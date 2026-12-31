@@ -18,7 +18,7 @@
 ## 前提
 - L0-3（Hello, Foundry）を終えていること（`az login` 済み・Python 3.11+・Azure CLI 2.80.0 以上）
 - このレッスンは **キー認証を止める（`disableLocalAuth`）** ので、講座共通のリソース（`rg-ai103`）では行いません。**練習用のリソースグループ `rg-ai103-l15` に Foundry リソースを作って試し、最後に丸ごと消します**。共通のリソースには一切触れません。
-- ロール割り当てには、サブスクリプションかリソースグループで **Owner** または **User Access Administrator** が必要です。
+- リソースグループを作ってロールも割り当てるので、サブスクリプションの **Owner**（または **Contributor** と **User Access Administrator** の両方）が必要です。
 
 ## 進め方（コピペで実行できます）
 
@@ -230,7 +230,7 @@ az cognitiveservices account purge --name $ACCOUNT --resource-group $RG --locati
 ## つまずき
 - **`403 Forbidden` / `401 PermissionDenied`**：ロール不足。上の表のロールを割り当て、**5分以上待って**再実行。`Owner` だけでは（Entra ID のトークンでは）通りません。Owner はキーを取り出せるのでキー方式なら通りますが、それはロールと無関係に入れてしまうというキーの性質です。
 - **`401 Unauthorized`（`audience is incorrect`）**：トークンの**宛先違い**。スコープは `https://ai.azure.com/.default`。`az login` していない場合もここ。
-- **`disableLocalAuth` 後にキー方式が 403**：期待どおりの動作です（`AuthenticationTypeDisabled`）。
-- **カスタムサブドメインが無い**：トークン認証を受け付けず **401 Unauthorized** になる。カスタムサブドメインはトークン認証の前提条件で、あとから変更できません（手順3の `--custom-domain`）。
+- **`disableLocalAuth` 後にキー方式が 401 か 403**：期待どおりの動作です（講座の検証では 403 `AuthenticationTypeDisabled`、公式ドキュメントの例は 401）。
+- **カスタムサブドメインが無い**：トークン認証を受け付けず **401 Unauthorized** になる。カスタムサブドメインはトークン認証の前提条件です（手順3の `--custom-domain`）。無いリソースには、Azure ポータルの「概要」にある **Generate Custom Domain Name** で付けられます。一度付けた名前は変更できません。
 - **`model not found`**：`MODEL_DEPLOYMENT` は**カタログ名ではなくデプロイ名**。
 - **キーを漏らしてしまった**：`az cognitiveservices account keys regenerate --key-name Key1`（Key2 も）で失効させます。⚠️ `disableLocalAuth=true` の**あと**だと再生成は失敗するので、順序は「再生成が先、無効化があと」です（`assign_role_disable_key.azcli` の 6）。

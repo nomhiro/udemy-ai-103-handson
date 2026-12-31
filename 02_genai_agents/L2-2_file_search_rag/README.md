@@ -136,11 +136,11 @@ python main.py "開封後に返品はできる？"
 - ベクトルストア（`vector_stores.delete`）
 - アップロードした PDF（`files.delete`）。**ベクトルストアを消しても、元の文書ファイルは Files に残る**ので、別に消します。
 
-途中でエラーが出ても `finally` は必ず走るので、課金のもとになるベクトルストアがプロジェクトに溜まりません。
+途中でエラーが出ても `finally` は必ず走るので、課金のもとになるベクトルストアがプロジェクトに溜まりにくくなります（ターミナルごと閉じるなど、強制終了したときは残ることがあります）。
 
 ## ポイント（試験の論点）
 - **File Search の流れ**：ベクトルストアを作る → ファイルを入れる（解析・チャンク化・埋め込みはサービスが自動で行う）→ `FileSearchTool(vector_store_ids=[...])` をエージェントに持たせる。
-- **既定のチャンク設定**：チャンク 800 トークン・重なり 400 トークン、埋め込みは `text-embedding-3-large`（256次元）、コンテキストに入れるチャンクは最大20（[File search tool](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/file-search)）。
+- **既定のチャンク設定**：チャンク 800 トークン・重なり 400 トークン、埋め込みは `text-embedding-3-large`（256次元）、コンテキストに入れるチャンクは最大20（[File search tool](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/file-search)）。チャンクの大きさと重なりは、ファイルを入れるときの `chunking_strategy` で変えられます。
 - **検索はハイブリッド**：クエリの書き換え → 分割 → キーワード検索とセマンティック検索の併用 → 再ランク付け。
 - **ベクトルストアはエージェントに1つまで**（会話にも1つまで）。1つのベクトルストアには最大 10,000 ファイル。
 - **引用は `annotations` の `file_citation`** に入る。引用が付かないときは、File Search が呼ばれていないか、文書に該当する内容が無い（必ず検索させたいなら `tool_choice` を `required` にする。`required` は「ツールを1つ以上呼ぶ」の意味で、このエージェントのツールは File Search だけなので、File Search が必ず呼ばれる）。

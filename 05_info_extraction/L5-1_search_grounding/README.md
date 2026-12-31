@@ -17,9 +17,9 @@ Blob に置いた文書を、Azure AI Search の **スキルセット**（Text S
 ## 前提
 - L0-3（Hello, Foundry）を終えていること（講座共通のリソースグループ `rg-ai103`・Foundry リソース・プロジェクト `ai103-project`・Foundry User ロール）。
 - L1-1 でデプロイした `gpt-5.4` を使います（無い場合は、L1-1 の README 手順2でデプロイします）。
-- **Azure AI Search（Basic）とストレージ**は、Foundry IQ のハンズオン（`02_genai_agents/L2-3_foundry_iq`）の手順3で作った `rg-ai103-search` のものを使います。まだ作っていない（または消した）場合は、そのハンズオンの **README 手順3（作成）と手順4の上2行（自分へのロール）** を先に実行してください。
+- **Azure AI Search（Basic）とストレージ**は、Foundry IQ のハンズオン（`02_genai_agents/L2-3_foundry_iq`）の手順3で作った `rg-ai103-search` のものを使います。まだ作っていない（または消した）場合は、そのハンズオンの **README 手順1（変数）、手順2（埋め込みモデル）、手順3（作成）と、手順4の `az role assignment create` まで（自分へのロール）** を先に実行してください。
 - `az login` 済み ／ Python 3.11+
-- ロールを付けるので、サブスクリプション（またはリソースグループ）の **Owner** か **User Access Administrator** が要ります。
+- ロールを付け、最後にリソースグループを消すので、サブスクリプション（またはリソースグループ）の **Owner**（または **Contributor** と **User Access Administrator** の両方）が要ります。
 - **費用**：Azure AI Search の Basic は、**置いておくだけで時間単位の課金**があります。このハンズオンの最後（手順12）で、Search とストレージをリソースグループごと消します。ほかは埋め込みと推論のトークン代だけです。
 
 ## 進め方（コピペで実行できます）
@@ -116,6 +116,7 @@ az role assignment list --scope $SEARCH_ID --query "[].{role:roleDefinitionName,
 - Foundry IQ のハンズオンで付けたロールと重なるものは、実行しても同じ割り当てが返るだけです。
 - 最後の一覧に、Search にかかるロールが並べばOKです。**ロールの反映には5分ほどかかる**ことがあります。
 - Azure AI Search ツールのページは、前提の節では「Foundry リソース（アカウント）のマネージド ID」、トラブルシュートの表では「プロジェクトのマネージド ID」に付けるよう書いています。講座の検証（2026-09-24）では、**プロジェクトのマネージド ID** に付けたときに通りました。
+- 埋め込みスキルと vectorizer だけなら、公式の案内は、より権限の狭い **Cognitive Services OpenAI User** です（[Azure OpenAI Embedding skill](https://learn.microsoft.com/azure/search/cognitive-search-skill-azure-openai-embedding)）。ここでは、Foundry IQ のハンズオンと同じ Cognitive Services User を使っています。
 
 ### 6. 仮想環境を作って依存を入れる
 ```powershell
@@ -208,7 +209,7 @@ AI> 分かりません。検索結果にはテントの価格情報は見つか�
 ```
 - `azure_ai_search_call` は、エージェントが Azure AI Search ツールでインデックスを検索した記録です。`検索クエリ` は、**モデルが質問から作った検索文**で、質問そのままとは限りません（英語が混ざることもあります）。
 - 答えが見つからない質問にも引用が付くことがあります。引用は「検索して参照した文書」を示すだけで、答えがそこに書いてあったという意味ではありません。
-- `【…†source】` は引用の印で、`[引用]` は応答に付いた `url_citation` の注釈です。
+- `【…†source】` は引用の印で、`[引用]` は応答に付いた `url_citation` の注釈です。引用の名前は `doc_0` のような連番で、ファイル名は出ませんでした（講座の検証）。
 - 文面・件数・引用は実行のたびに変わります。自分の質問は `python 03_ask_agent.py "返品の期限は？"` のように渡します。
 - `Access denied. Check your permissions or managed identity access to the search service` が出たら、手順5のプロジェクトのマネージド ID のロールがまだ反映されていません。数分待って実行し直します。
 
@@ -245,7 +246,7 @@ az group delete --name $SRG --yes --no-wait
 ## 試験の論点
 - インデックス作成パイプラインは **データソース → スキルセット → インデックス → インデクサー**。**統合ベクトル化**は、取り込み時のベクトル化（スキルセットの Text Split でチャンク化 ＋ Azure OpenAI Embedding でベクトル化）と、クエリ時の質問文のベクトル化（インデックスに定義した **vectorizer**）の両方を Search に任せる仕組み（アプリ側で埋め込みを呼ばなくてよい）。
 - 検索方式：キーワード（語の一致）・ベクトル（意味の近さ）・**ハイブリッド**（両方を RRF で合成）＋**セマンティックランカー**（並べ直し）。エージェントの Azure AI Search ツールの既定は `vector_semantic_hybrid`。
-- キーレス構成のロール：Search の MI → ストレージに **Storage Blob Data Reader**、Search の MI → 埋め込みモデルのリソースに推論のロール、エージェント側の MI → Search に **Search Index Data Contributor ＋ Search Service Contributor**。
+- キーレス構成のロール：Search の MI → ストレージに **Storage Blob Data Reader**、Search の MI → 埋め込みモデルのリソースに推論のロール（**Cognitive Services OpenAI User**）、エージェント側の MI → Search に **Search Index Data Contributor ＋ Search Service Contributor**。
 - Azure AI Search ツールが対象にできるインデックスは **1つ**。引用は `url_citation` の注釈で返る。
 
 参照：https://learn.microsoft.com/azure/foundry/agents/how-to/tools/ai-search ／ https://learn.microsoft.com/azure/search/vector-search-integrated-vectorization ／ https://learn.microsoft.com/azure/search/cognitive-search-skill-textsplit ／ https://learn.microsoft.com/azure/search/cognitive-search-skill-azure-openai-embedding ／ https://learn.microsoft.com/azure/search/hybrid-search-overview

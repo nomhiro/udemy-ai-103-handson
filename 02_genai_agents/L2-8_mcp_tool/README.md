@@ -140,8 +140,8 @@ AI> GitHub 連携の承認が必要です。承認いただければ、あなた
 
 ## ポイント（試験の論点）
 - **MCP サーバーへの認証は、プロジェクトの接続に持たせる**（`project_connection_id`）。コードや `.env` に PAT を書かない。Foundry への認証（キーレス）とは別の話です。
-- **`require_approval`**：`always` なら、呼ぶ前に必ず `mcp_approval_request` が返ります。承認は `mcp_approval_response`（`approve` と `approval_request_id`）で、`previous_response_id` を付けて返します。書き込みや変更をするツールには承認を求めるのが公式のベストプラクティスです。
-- **`allowed_tools`** で、MCP サーバーが公開するツールのうち使ってよいものを許可リストで絞ります（最小権限）。
+- **`require_approval`**：`always` なら、呼ぶ前に必ず `mcp_approval_request` が返ります。承認は `mcp_approval_response`（`approve` と `approval_request_id`）で、`previous_response_id` を付けて返します（このコードの書き方。公式の例では、同じ `conversation` に送ります）。書き込みや変更をするツールには承認を求めるのが公式のベストプラクティスです。
+- **`allowed_tools`** で、MCP サーバーが公開するツールのうち使ってよいものを許可リストで絞ります（最小権限）。省いたり空のリストにしたりすると、すべてのツールが使えます。
 - MCP サーバーが返すツールの説明や結果は、**信頼できない入力**として扱います（間接プロンプトインジェクションの経路になりうる）。
 - ツールが使えるかは、**モデルとリージョンの両方**で決まります（ツール対応表）。MCP は `gpt-5.4` で Yes、関数ツールは No、と種類ごとに違います。
 - 非ストリーミングの MCP ツール呼び出しは、100 秒でタイムアウトします（公式の既知の制限）。

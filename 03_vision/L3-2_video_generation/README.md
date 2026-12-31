@@ -186,7 +186,7 @@ az group delete --name $RG --yes --no-wait
 az group delete --name rg-ai103-gen --yes --no-wait
 ```
 - 1行目で `$RG` が講座共通の `rg-ai103` ではなく `rg-ai103-video` であることを確かめてから実行します。
-- 3行目は L3-1（画像生成）で作ったリソースグループです。L3-1 をやっていない場合は `ResourceGroupNotFound` になりますが、問題ありません。
+- 3行目は L3-1（画像生成）で作ったリソースグループです。L3-1 の手順12で消してあれば、この行は要りません。消したあとや、L3-1 をやっていない場合は `ResourceGroupNotFound` になりますが、問題ありません。
 
 削除が終わったら（数分）、削除済みのリソースを purge してクォータを空けます。
 ```powershell

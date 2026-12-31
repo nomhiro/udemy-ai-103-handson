@@ -123,7 +123,7 @@ python main.py 3
   "sentiment": "mixed",
   …
 ```
-- `sentiment` は、スキーマの `enum` で決めた4つ（`positive`／`negative`／`neutral`／`mixed`）のどれかしか返りません。`entities` の `category` は自由な文字列なので、呼ぶたびに言い方が変わることがあります。
+- `sentiment` は、スキーマの `enum` で決めた4つ（`positive`／`negative`／`neutral`／`mixed`）のどれかしか返りません。`entities` の `category` は自由な文字列なので、呼ぶたびに言い方が変わることがあります。`entities` の並びと `summary` の文も、実行のたびに変わります。
 - 画面で読みやすいように、`entities` の要素だけ1行1件で表示しています（中身は同じ JSON です）。
 - 引数を付けずに `python main.py` とすると、3件すべてを順に分析します。
 

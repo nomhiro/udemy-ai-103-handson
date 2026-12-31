@@ -8,7 +8,7 @@ main.py は Foundry プロジェクト経由だったが、こちらは Foundry 
 - get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
   が、呼び出しのたびに自動でトークンを供給する（= api_key にこれを渡す）。
 - 比較として「APIキーで呼ぶ」関数も用意。local auth を無効化(disableLocalAuth)した後は
-  キー方式が 403 AuthenticationTypeDisabled で失敗することを体感する
+  キー方式が 401 か 403 で失敗することを体感する（講座の検証では 403 AuthenticationTypeDisabled）
   （assign_role_disable_key.azcli 実行後に確認）。
 
 必要ロール: Foundry リソース(アカウント)スコープで、データアクションを持つロール。
@@ -86,7 +86,7 @@ def main() -> None:
         except Exception as ex:
             print(f"  失敗: {type(ex).__name__}: {ex}")
             print("  → disableLocalAuth を有効化済みなら、これは期待どおりの失敗です。")
-            print("     403 AuthenticationTypeDisabled:"
+            print("     401 か 403 で拒否されます。講座の検証では 403 AuthenticationTypeDisabled:"
                   " Key based authentication is disabled for this resource.")
     else:
         print("\n(FOUNDRY_API_KEY 未設定のため方式Bはスキップ。キーレス運用ではこれでOK)")

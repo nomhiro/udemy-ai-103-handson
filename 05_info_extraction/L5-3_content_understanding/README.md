@@ -113,7 +113,7 @@ python set_defaults.py
   gpt-5.4 → gpt-5.4
   text-embedding-3-large → text-embedding-3-large
 
-prebuilt-document が対応する補完モデル: 13 種類（gpt-5.4 は対応）
+prebuilt-document が対応する補完モデル: 20 種類（gpt-5.4 は対応）
 ```
 - **モデルの既定**（defaults）は、「このモデル名は、このリソースのどのデプロイで動かすか」の対応表です。**Foundry リソースごとに1回**登録すれば、そのリソースのアナライザーすべてで使われます（`PATCH /contentunderstanding/defaults`）。
 - 最後の行は、親にする `prebuilt-document` が対応する補完モデルの一覧に、使うモデル名が入っているかの確認です。一覧の数は変わることがあります。
@@ -197,7 +197,7 @@ Remove-Item output.md
 ## 注意点（試験の論点）
 - **カスタムアナライザー＝親のアナライザー＋フィールドのスキーマ**。GA（`2025-11-01`）で親にできるのは `prebuilt-document`／`prebuilt-image`／`prebuilt-audio`／`prebuilt-video` の4つです（プレビュー時代の `prebuilt-documentAnalyzer` は使えません）。
 - **フィールドの方式は3つ**：extract（抜き出す）／generate（生成する）／classify（選択肢から選ぶ）。
-- **モデルは名前で指定し、デプロイへの対応はリソースの既定**で決まる。既定が無いと `DefaultDeploymentModelNotFound`（手順10）。
+- **モデルは名前で指定し、デプロイへの対応はリソースの既定**で決まる。既定が無いと `DefaultDeploymentModelNotFound`（手順10）。解析の要求に `modelDeployments` を付けると、その要求では既定より優先される。
 - **confidence は既定では返らない**：`estimate_field_source_and_confidence=True` で有効にします。
 - アナライザーの ID に使えるのは英数字・ドット・アンダースコアだけです（ハイフンは `InvalidAnalyzerId`）。
 

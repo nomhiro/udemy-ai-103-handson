@@ -42,7 +42,7 @@ def main() -> None:
             print(res.output_text)
     except Exception as ex:  # 教育目的でまとめて捕捉（401=認証 / 403=ロール不足 / 404=デプロイ名違い を切り分ける）
         print(f"エラー: {type(ex).__name__}: {ex}")
-        print("  - 401: トークン未取得/期限切れ。`az login` を確認")
+        print("  - 401: トークン未取得/期限切れ。`az login` を確認。PermissionDenied とあればロール不足（README の手順8）")
         print("  - 403: ロール不足。Foundry User を割り当てたか確認（README の手順8）")
         print("  - 404: デプロイ名違い。.env の MODEL_DEPLOYMENT が実際のデプロイ名と一致するか確認")
 

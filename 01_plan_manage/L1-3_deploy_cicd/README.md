@@ -89,7 +89,7 @@ az resource update `
   --set properties.disableLocalAuth=true `
   --query "properties.disableLocalAuth" -o tsv
 ```
-`true` が返れば、この Foundry リソースは Entra ID（キーレス）でしか呼べなくなります（反映には数分かかることがあります）。
+`true` が返れば、この Foundry リソースは Entra ID（キーレス）でしか呼べなくなります（反映はふつう数分ですが、長いと数時間かかります）。
 
 ### 5. プロジェクトを作る
 ```powershell
@@ -206,6 +206,7 @@ az cognitiveservices account purge --name $ACCOUNT --resource-group $RG --locati
 
 - `github-workflow-sample/evaluate-and-deploy.yml` をリポジトリ直下 `.github/workflows/` にコピーし、OIDC（キーレス）と各リポジトリ変数を設定すると、PR で評価ゲート・main で評価→デプロイが動きます。
 - 動かすには、ほかに次の3つが要ります：①評価対象の **Foundry エージェント**（`AGENT_IDS` に `名前:バージョン` で指定）②フェデレーション資格情報を付けた ID への**ロール割り当て**（評価とデプロイに必要な権限）③デプロイ先の**練習用リソースグループ**（講座共通の `rg-ai103` は指定しない）。
+  - ②のロールは、評価にはプロジェクトの **Foundry User**、デプロイには練習用リソースグループの **Contributor** を割り当てます。
 - `ai-agent-evals` は採点結果を Summary に出すだけで、**点数が低くてもジョブは失敗しません**。点数で deploy を止めたいときは、基準に届かなければ `exit 1` するステップを evaluate ジョブに足します。
 
 ## 注意（揮発情報）
@@ -214,7 +215,7 @@ az cognitiveservices account purge --name $ACCOUNT --resource-group $RG --locati
 
 ## 最下位のクォータティアのとき（クォータ画面で確かめ、0 なら動画で学ぶ）
 
-クォータティアが最下位（Free Tier / Tier 0）のサブスクリプションには、`gpt-5.4-nano` の割り当てがありません（手順7が `insufficient quota` で失敗します。ティアの確かめ方は L0-3 の README の手順2）。ポータルの **管理 → クォータ** で、チャットモデルの行の値を確かめてください（2026-12-12 の Learn の Tier 0 の表では `gpt-5-mini` は 0 TPM）。チャットモデルが 0 なら、Tier 0 は増加申請もできないので、ティアが上がるまで、このハンズオンは動画で学んでください。
+クォータティアが最下位（Free Tier / Tier 0）のサブスクリプションには、`gpt-5.4-nano` の割り当てがありません（手順7が `insufficient quota` で失敗します。ティアの確かめ方は L0-3 の README の手順2）。ポータルの **管理 → クォータ** で、チャットモデルの行の値を確かめてください（2026-12-12 の Learn の Tier 0 の表では `gpt-5-mini` は 0 TPM）。チャットモデルが 0 なら、Tier 0 は増加申請もできないので、ティアが上がるまで、このハンズオンは動画で学んでください（無料試用版や学生向けなど、待っても上がらない契約があります。→ [FAQ.md](../../FAQ.md) の1）。
 
 上限が 0 でないチャットモデルがあれば、そのモデルに替えて進められます。**モデル名とバージョンの両方**を書き換えてください（バージョンは手順6の一覧で確かめます）。
 

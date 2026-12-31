@@ -151,7 +151,7 @@ chat gpt-5.1-2025-11-13	348	True	responsesapi
 ```
 - 1列目が span の名前、2列目が所要時間（ミリ秒）、3列目が成功かどうか、4列目がその span を記録した側です。
 - `inventory-app` は**このアプリ（client-side）**、`responsesapi` は **Foundry のサービス側**（server-side）の span です。アプリが `get_openai_client()` で取ったクライアントはトレースの文脈を送るので、両方が同じ `operation_Id` の1本のトレースにつながります。
-- モデルの推論を表す `chat` の span は、最後の1本（答えを出した推論）だけです。1回目の推論（ツールを呼ぶと決めた回）は、`invoke_agent traced-agent:1` だけが記録されました（講座の検証。`gpt-5.1` と `gpt-5-mini` で同じ。モデルによっては1回目の `chat` も記録されます）。
+- モデルの推論を表す `chat` の span は、最後の1本（答えを出した推論）だけです。1回目の推論（ツールを呼ぶと決めた回）は、`invoke_agent traced-agent:1` だけが記録されました（講座で `gpt-5.1` を使って確かめた結果です。モデルによっては1回目の `chat` も記録されます）。
 - **`get_inventory` を含め、すべての span が `True`（成功）です**。失敗が例外ではなく戻り値に出ているので、成功・失敗の列だけでは見つかりません。
 - 何も表示されないときは、もう数分待って再実行します。
 
@@ -168,7 +168,7 @@ tool	tool_call_response			{"error": "unknown product_code: ZZ9"}
 ```
 - 1行目は、モデル（`assistant`）の依頼です。`get_inventory` を引数 `{"product_code":"ZZ9"}` で呼ぶよう依頼しています。**モデルは質問の商品コードをそのまま渡しており、引数の取り違えではない**ことが分かります。
 - 2行目は、アプリ（`tool`）が返した結果です。`error` が返っており、ここが失敗の原因だと分かります。モデルはこれを読んで「取得できませんでした」と答えています。
-- 同じ `chat` の span には、入力・出力のトークン数（`gen_ai.usage.input_tokens`／`gen_ai.usage.output_tokens`）と、応答の本文（`gen_ai.output.messages`）も入っています（講座の検証では入力 149・出力 55 トークン。実行のたびに変わります）。本文は個人情報を含みうるので、トレースを読める人を絞ります。アプリ側の span に本文を記録するかどうかは `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` で切り替えます（このコードは開発用に `true`）。
+- 同じ `chat` の span には、入力・出力のトークン数（`gen_ai.usage.input_tokens`／`gen_ai.usage.output_tokens`）と、応答の本文（`gen_ai.output.messages`）も入っています（講座の検証では入力 149・出力 55 トークン。実行のたびに変わります）。本文は個人情報を含みうるので、トレースを読める人を絞ります。絞るには、本文を専用のテーブル `AppGenAIContent` に入れ、そのテーブルを保護します（[機密の内容を保護する](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content)）。アプリ側の span に本文を記録するかどうかは `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` で切り替えます（このコードは開発用に `true`）。
 
 ### 10. 静かな失敗を、属性で探す
 ```powershell
@@ -183,7 +183,7 @@ az monitor app-insights query --resource-group $RG --app ai103-appinsights `
 - `app.tool_error` は、`main.py` の `get_inventory` が失敗したときに足している属性です。この属性で絞り込むと、**成功扱いの span の中から、ツールが失敗した実行だけ**を拾えます。原因は `unknown product_code: ZZ9`（在庫データに無い商品コード）です。
 - 直近1時間に実行した分がすべて出ます。上の例は2回実行した場合で、下の行が手順7〜9の例の実行です。
 - `@trace_function` が記録する引数・戻り値（`code.function.*`）は、Application Insights の customDimensions には出ません。KQL で探したい値は、このように `code.` 以外の名前で足します。
-- なお `@trace_function` は、`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` をオフにしても、引数と戻り値を**必ず** span に記録します。Application Insights の列には出なくても、ほかの送り先では見えるので、個人情報を受け取る関数に付けるときは注意します。
+- なお `@trace_function` は、`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` をオフにしても、引数と戻り値を**必ず** span に記録します（文字列・数値・リスト・辞書など。オブジェクト型は除く）。Application Insights の列には出なくても、ほかの送り先では見えるので、個人情報を受け取る関数に付けるときは注意します。
 
 ### 11. 後片付け
 - エージェントと会話は、実行のたびに `finally` で削除されます（手順7の `残り: 0 件`）。
@@ -201,9 +201,10 @@ az monitor app-insights query --resource-group $RG --app ai103-appinsights `
 | 症状 | 対処 |
 |---|---|
 | 実行時に接続文字列の取得で失敗（接続が見つからない） | 手順3で `AppInsights` の接続があるか確かめる。無ければ L1-6 の手順4・5 |
-| 手順8〜10で何も表示されない | 取り込みに数分かかります。待って再実行。`operation_Id` の貼り間違いも確かめる |
+| 手順8〜10で何も表示されない | 取り込みに数分かかります。待って再実行。`operation_Id` の貼り間違いも確かめる。会社などですでにある Application Insights では、テーブルが保護されていて0件になることもある（**Privileged Monitoring Data Reader** が要ります） |
+| 手順8では `chat` の行が出るのに、手順9で何も表示されない | 本文が専用のテーブル `AppGenAIContent` だけに入る設定になっていると、`dependencies` の `gen_ai.input.messages` には短い参照しか残らず、手順9の KQL では取り出せません（[機密の内容を保護する](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content)） |
 | 手順7から1時間以上たってから手順8〜10を打つと、何も表示されない | `az monitor app-insights query` は、既定で直近1時間（`--offset 1h`）のデータしか検索しません。手順8・9は `--offset 24h` のように範囲を広げて打ち直します。手順10は KQL の `ago(1h)` も同じだけ広げます（例：`ago(24h)` と `--offset 24h`） |
-| 手順8〜10で `Forbidden`／権限エラー | Application Insights に Log Analytics Reader 以上が要ります（テーブルが保護されている場合は Privileged Monitoring Data Reader も） |
+| 手順8〜10で `Forbidden`／権限エラー | Application Insights に Log Analytics Reader 以上が要ります |
 | エージェントの span（`create_agent`・`invoke_agent`）が出ない | `AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING=true` が `instrument()` より前に設定されているか（設定し忘れは警告だけでエラーにならない） |
 | `responsesapi` の span が無い／別のトレースに分かれる | OpenAI クライアントを `instrument()` の**後**に `get_openai_client()` で取っているか |
 | `get_inventory` の span が無い | `@trace_function("get_inventory")` のように、`()` 付きで付けているか |

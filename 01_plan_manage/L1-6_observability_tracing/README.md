@@ -72,6 +72,8 @@ az rest --method get `
   --query "value[?properties.category=='AppInsights'].name" -o tsv
 ```
 何も表示されなければ、まだ接続されていません。手順4・5で作って接続します。名前が表示されたら接続済みなので、手順6へ進みます。
+
+手順10の `--app` に渡すのは、Application Insights のリソース名です。`ai103-appinsights` と違う名前で作ってあるときは、その名前に替えます。
 > トレースの送り先は、**プロジェクトに接続した Application Insights**です。プロジェクトに接続できる Application Insights は1つです。
 
 ### 4. Log Analytics ワークスペースと Application Insights を作る
@@ -195,7 +197,8 @@ chat gpt-5.4	3655	66	30
 | 手順5で `AuthorizationFailed` | リソースグループに Contributor 以上が要ります |
 | 実行時に接続文字列の取得で失敗（接続が見つからない） | 手順3で `AppInsights` の接続があるか確かめる。無ければ手順4・5 |
 | 手順10で何も表示されない | 取り込みに数分かかります。待って再実行。`operation_Id` を貼り間違えていないかも確かめる |
-| 手順10で `Forbidden`／権限エラー | Application Insights に Log Analytics Reader 以上が要ります（テーブルが保護されている場合は Privileged Monitoring Data Reader も） |
+| 手順10で、待っても何も表示されない | 会社などですでにある Application Insights では、テーブルが保護されていて、読むロールが無いことがあります。その場合はエラーにならず0件になります。**Privileged Monitoring Data Reader** が要ります（手順4で新しく作った場合は当てはまりません） |
+| 手順10で `Forbidden`／権限エラー | Application Insights に Log Analytics Reader 以上が要ります |
 | 推論の span にトークン数が無い／span が少ない | `AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING` が `instrument()` より前に設定されているか（本コードは import の前に設定済み）。`sampling_ratio=1.0` になっているか |
 | `DeploymentNotFound`（404） | `MODEL_DEPLOYMENT` がデプロイ名（手順2の Name 列）と一致しているか |
 

@@ -125,7 +125,7 @@ AI> 127 + 358 + 921 = 1406 です。
 暗算で足りる計算では、たいていツールは呼ばれません（呼ばれる回もあります）。**ツールを持たせても、使うかどうかを決めるのはモデル**です（`tool_choice` の既定は `auto`）。instructions に「計算には Code Interpreter を使って」と書いてあってもこの結果で、**instructions は判断材料にすぎず、呼び出しを保証しません**。必ず使わせたいときは、`tool_choice` を `required` にして強制します（[Tool best practices](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-best-practice)）。
 
 ### 8. 後片付けを確かめる
-手順6・7の最後の行 `会話とエージェントを削除しました（残り: 0 件）` が、後片付けの確認です。`main.py` は `finally` で、会話（`conversations.delete`）と、作ったエージェントの版（`delete_version`）を削除し、同じ名前のエージェントが一覧に残っていないかを数えて表示します。途中でエラーが出ても `finally` は必ず走るので、エージェントや会話がプロジェクトに溜まりません。
+手順6・7の最後の行 `会話とエージェントを削除しました（残り: 0 件）` が、後片付けの確認です。`main.py` は `finally` で、会話（`conversations.delete`）と、作ったエージェントの版（`delete_version`）を削除し、同じ名前のエージェントが一覧に残っていないかを数えて表示します。途中でエラーが出ても `finally` は必ず走るので、エージェントや会話がプロジェクトに溜まりにくくなります（ターミナルごと閉じるなど、強制終了したときは残ることがあります）。
 
 ## ポイント（試験の論点）
 - 定義は **model / instructions / tools** の3点（`PromptAgentDefinition`）。実行のランタイムは Foundry 側が持ち、アプリは `agent_reference` で呼ぶだけ。

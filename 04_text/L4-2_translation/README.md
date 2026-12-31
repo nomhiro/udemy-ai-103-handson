@@ -58,6 +58,8 @@ az cognitiveservices account deployment list `
 ```
 一覧に `gpt-5.4` があればOKです。LLM 翻訳には、**同じ Foundry リソースにある**チャットモデルのデプロイ名を渡します（NMT はデプロイ不要です）。
 
+LLM 翻訳に使えるモデルは Translator が決めています。講座の検証では、`gpt-5-mini` は `not supported` の 400 になりました。
+
 ### 3. Translator の接続先を取得する
 ```powershell
 az cognitiveservices account show `
@@ -142,7 +144,7 @@ Remove-Item Env:LLM_DEPLOYMENT
 
 ## つまずき
 - **401 / 403**：エンドポイントがカスタムドメイン（`<リソース名>.cognitiveservices.azure.com`）になっているか、ロールが付いているか、`.env` の `TRANSLATOR_KEY` に古いキーが残っていないかを確かめる。ロールは付けてから反映まで数分かかることがある。403 は無料枠を使い切ったときにも出る。
-- **LLM 翻訳だけ 400**：`LLM_DEPLOYMENT` が、同じ Foundry リソースにある**デプロイ名**（カタログ名ではない）かを確かめる（手順8）。
+- **LLM 翻訳だけ 400**：`LLM_DEPLOYMENT` が、同じ Foundry リソースにある**デプロイ名**（カタログ名ではない）かを確かめる（手順8）。デプロイ名が正しくても、LLM 翻訳が対応していないモデル（講座の検証では `gpt-5-mini`）だと 400 になる。
 - **tone が効かない**：`targets` の要素に `deploymentName` を指定しているか確認する（手順7）。
 - **設定を変えたのに戻らない**：シェルの環境変数が `.env` より優先されている。`Remove-Item Env:LLM_DEPLOYMENT` で消す。
 - **リクエストが大きすぎて 400**：上限は NMT が要素1000個・各5万文字、LLM が要素50個・各5000文字。分割して送る。
